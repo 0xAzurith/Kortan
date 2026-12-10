@@ -64,6 +64,7 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
           KORTAN_DATA: /tmp/kortan-gui
+          QT_DEBUG_PLUGINS: "1"  # bei Fehlern zeigt Qt, welche Bibliothek fehlt
         run: |
           xvfb-run -a ./dist/Kortan-x86_64.AppImage --oberflaechentest
           cat /tmp/kortan-gui/logs/kortan.log
