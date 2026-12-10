@@ -4,7 +4,7 @@
 #
 # Voraussetzungen (Debian/Ubuntu):
 #   sudo apt install python3.12 python3.12-venv tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng \
-#                    libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 file
+#                    libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxcb-xinput0 file
 # Aufruf im Projektordner:  bash packaging/linux/bauen-linux.sh [--ohne-tests]
 set -euo pipefail
 cd "$(dirname "$0")/../.."

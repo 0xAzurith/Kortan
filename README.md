@@ -134,7 +134,7 @@ $env:PYTHONPATH = "src"; .venv\Scripts\python.exe -m kortan
 
 ```bash
 sudo apt install python3.12 python3.12-venv tesseract-ocr tesseract-ocr-deu tesseract-ocr-eng \
-                 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 file
+                 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxcb-xinput0 file
 bash packaging/linux/bauen-linux.sh        # Tests, PyInstaller, AppImage -> dist/Kortan-x86_64.AppImage
 PYTHONPATH=src .venv-linux/bin/python -m kortan   # direkt aus dem Quelltext starten
 ```

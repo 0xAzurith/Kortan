@@ -24,8 +24,10 @@ hiddenimports = collect_submodules("winrt") if WINDOWS else []
 if not WINDOWS:
     # Qt braucht für X11 einige xcb-Bibliotheken, die auf schlanken Systemen
     # fehlen (v. a. libxcb-cursor0) – sie werden mitgeliefert.
+    # Die Grundbibliotheken (libxcb, libX11) kommen immer vom System.
     for lib in ("libxcb-cursor.so.0", "libxcb-icccm.so.4", "libxcb-image.so.0", "libxcb-keysyms.so.1",
-                "libxcb-render-util.so.0", "libxcb-util.so.1"):
+                "libxcb-render-util.so.0", "libxcb-util.so.1", "libxcb-shape.so.0", "libxcb-xinerama.so.0",
+                "libxcb-xkb.so.1", "libxcb-xinput.so.0", "libxkbcommon-x11.so.0"):
         for libdir in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib"):
             candidate = Path(libdir) / lib
             if candidate.exists():
