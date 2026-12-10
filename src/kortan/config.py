@@ -30,6 +30,7 @@ class Config:
     extensions: list[str] = field(default_factory=lambda: list(DEFAULT_EXTENSIONS))
     scan_on_start: bool = True
     ocr_enabled: bool = True
+    ocr_languages: list[str] = field(default_factory=list)  # leer = automatisch
     ocr_max_pages: int = 200
     max_file_mb: int = 200
     first_run_done: bool = False

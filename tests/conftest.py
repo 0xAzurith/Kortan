@@ -1,7 +1,12 @@
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
+
+# Tests nie in den echten Datenordner schreiben lassen
+os.environ["KORTAN_DATA"] = tempfile.mkdtemp(prefix="kortan-test-daten-")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))

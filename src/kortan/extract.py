@@ -77,7 +77,8 @@ def _is_ole(path: Path) -> bool:
 # ---------------------------------------------------------------- PDF
 
 def extract_pdf(path: Path, ocr_enabled: bool = True, ocr_max_pages: int = 200,
-                should_stop: Callable[[], bool] = lambda: False) -> Extraction:
+                should_stop: Callable[[], bool] = lambda: False,
+                ocr_languages: list[str] | None = None) -> Extraction:
     import pypdfium2 as pdfium
 
     try:
@@ -115,7 +116,7 @@ def extract_pdf(path: Path, ocr_enabled: bool = True, ocr_max_pages: int = 200,
                         ocr_pages += 1
                         bitmap = page.render(scale=200 / 72)
                         try:
-                            ocr_text = ocr.recognize(bitmap.to_pil())
+                            ocr_text = ocr.recognize(bitmap.to_pil(), ocr_languages)
                         finally:
                             bitmap.close()
                         if len(ocr_text.strip()) > len(text.strip()):
@@ -219,11 +220,12 @@ def extract_text(path: Path) -> Extraction:
 
 
 def extract(path: Path, ocr_enabled: bool = True, ocr_max_pages: int = 200,
-            should_stop: Callable[[], bool] = lambda: False) -> Extraction:
+            should_stop: Callable[[], bool] = lambda: False,
+            ocr_languages: list[str] | None = None) -> Extraction:
     ext = path.suffix.lower()
     try:
         if ext == ".pdf":
-            return extract_pdf(path, ocr_enabled, ocr_max_pages, should_stop)
+            return extract_pdf(path, ocr_enabled, ocr_max_pages, should_stop, ocr_languages)
         if ext == ".docx":
             return extract_docx(path)
         if ext == ".xlsx":

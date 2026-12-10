@@ -1,11 +1,17 @@
-"""Dateien öffnen und im Explorer zeigen."""
+"""Dateien öffnen und im Dateimanager zeigen (Windows und Linux)."""
 from __future__ import annotations
 
 import logging
 import os
+import shutil
 import subprocess
+import sys
 
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMessageBox
+
+from kortan.paths import clean_subprocess_env
 
 log = logging.getLogger(__name__)
 
@@ -14,21 +20,59 @@ def _warn(text: str) -> None:
     QMessageBox.warning(QApplication.activeWindow(), "Kortan", text)
 
 
+def _open_linux(target: str) -> bool:
+    opener = shutil.which("xdg-open") or shutil.which("gio")
+    if opener is None:
+        return QDesktopServices.openUrl(QUrl.fromLocalFile(target))
+    args = [opener, target] if opener.endswith("xdg-open") else [opener, "open", target]
+    try:
+        subprocess.Popen(args, env=clean_subprocess_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        return True
+    except OSError:
+        return False
+
+
 def open_file(path: str) -> None:
     if not os.path.exists(path):
         _warn(f"Die Datei ist nicht mehr vorhanden oder das Laufwerk ist nicht erreichbar:\n{path}")
         return
     try:
-        os.startfile(path)  # öffnet mit dem in Windows eingestellten Programm
+        if sys.platform == "win32":
+            os.startfile(path)  # öffnet mit dem in Windows eingestellten Programm
+        elif not _open_linux(path):
+            raise OSError("Kein Programm zum Öffnen gefunden (xdg-open fehlt).")
     except OSError as exc:
         log.warning("Öffnen fehlgeschlagen: %s", path, exc_info=True)
         _warn(f"Die Datei konnte nicht geöffnet werden:\n{path}\n\n{exc.strerror or exc}")
 
 
 def show_in_folder(path: str) -> None:
-    if os.path.exists(path):
-        subprocess.Popen(["explorer", "/select,", os.path.normpath(path)])
-    elif os.path.isdir(os.path.dirname(path)):
-        os.startfile(os.path.dirname(path))
-    else:
-        _warn(f"Der Ordner ist nicht erreichbar:\n{os.path.dirname(path)}")
+    folder = os.path.dirname(path)
+    if sys.platform == "win32":
+        if os.path.exists(path):
+            subprocess.Popen(["explorer", "/select,", os.path.normpath(path)])
+        elif os.path.isdir(folder):
+            os.startfile(folder)
+        else:
+            _warn(f"Der Ordner ist nicht erreichbar:\n{folder}")
+        return
+    if not os.path.isdir(folder):
+        _warn(f"Der Ordner ist nicht erreichbar:\n{folder}")
+        return
+    # Linux: Datei im Dateimanager markieren (freedesktop-Schnittstelle), sonst Ordner öffnen
+    dbus = shutil.which("dbus-send")
+    if dbus and os.path.exists(path):
+        uri = QUrl.fromLocalFile(path).toString()
+        try:
+            done = subprocess.run(
+                [dbus, "--session", "--print-reply", "--dest=org.freedesktop.FileManager1",
+                 "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems",
+                 f"array:string:{uri}", "string:"],
+                env=clean_subprocess_env(), capture_output=True, timeout=5,
+            )
+            if done.returncode == 0:
+                return
+        except (OSError, subprocess.SubprocessError):
+            pass
+    _open_linux(folder)

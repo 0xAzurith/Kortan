@@ -1,3 +1,7 @@
+import sys
+
+import pytest
+
 from kortan import extract, ocr
 from kortan.indexer import chunk_sections, effective_roots
 
@@ -52,6 +56,37 @@ def test_chunking_overlaps_and_keeps_location():
     assert [c.chunk_no for c in chunks] == list(range(len(chunks)))
 
 
-def test_effective_roots_removes_nested():
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows-Pfade")
+def test_effective_roots_removes_nested_windows():
     roots = effective_roots(["D:\\Akten", "d:\\", "D:\\Akten\\2026", "\\\\server\\freigabe"])
     assert roots == ["d:\\", "\\\\server\\freigabe"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux-Pfade")
+def test_effective_roots_removes_nested_linux():
+    roots = effective_roots(["/home/a/Akten", "/home/a", "/home/a/Akten/2026", "/mnt/server", "/home/A"])
+    assert roots == ["/home/A", "/home/a", "/mnt/server"]  # Linux: Groß-/Kleinschreibung zählt
+
+
+def test_ocr_languages_are_selectable():
+    langs = [l.code for l in ocr.languages()]
+    if not langs:
+        pytest.skip("keine Texterkennung installiert")
+    assert ocr.resolve(["gibt-es-nicht"]) == ocr.resolve([])  # Unbekanntes -> automatisch
+    assert ocr.resolve([langs[0]]) == [langs[0]]
+    assert ocr.signature(False, []) == "aus"
+    assert ocr.signature(True, [langs[0]]) != "aus"
+
+
+def test_ocr_quality_prefers_real_words():
+    assert ocr.quality("Rechnung Nr 4711 Sicherungskasten") > ocr.quality("R3 ch | ~ ,, 4711")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux-Einhängepunkte")
+def test_linux_drives_list_home():
+    import os
+
+    from kortan import drives
+
+    roots = [d.root for d in drives.list_drives()]
+    assert os.path.expanduser("~") in roots or "/" in roots

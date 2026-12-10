@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import sys
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -14,6 +15,11 @@ from kortan import drives, ocr, paths
 from kortan.config import DEFAULT_EXCLUDES, Config
 from kortan.indexer import norm
 
+IS_WINDOWS = sys.platform == "win32"
+OCR_HELP_WINDOWS = ("Weitere Sprachen: Windows-Einstellungen → Zeit und Sprache → Sprache & Region → "
+                    "Sprache hinzufügen (mit „Optische Zeichenerkennung“). Danach Kortan neu starten.")
+OCR_HELP_LINUX = ("Weitere Sprachen über die Paketverwaltung installieren, z. B. "
+                  "„sudo apt install tesseract-ocr-fra“. Danach Kortan neu starten.")
 TYPES = [(".pdf", "PDF"), (".docx", "Word (.docx)"), (".xlsx", "Excel (.xlsx)"), (".txt", "Text (.txt)"), (".md", "Markdown (.md)")]
 
 
@@ -60,8 +66,9 @@ class SettingsDialog(QDialog):
         row.addStretch()
         row.addWidget(remove)
         pl.addLayout(row)
-        hint = QLabel("Unterordner werden automatisch mit durchsucht. Systemordner (Windows, Programme) "
-                      "werden immer übersprungen.")
+        hint = QLabel("Unterordner werden automatisch mit durchsucht. Systemordner "
+                      + ("(Windows, Programme)" if IS_WINDOWS else "(/usr, /etc, /proc …)")
+                      + " und Kortans eigene Ordner werden immer übersprungen.")
         hint.setProperty("class", "muted")
         hint.setWordWrap(True)
         pl.addWidget(hint)
@@ -73,14 +80,6 @@ class SettingsDialog(QDialog):
         self.scan_on_start = QCheckBox("Beim Programmstart automatisch nach neuen und geänderten Dateien suchen")
         self.scan_on_start.setChecked(config.scan_on_start)
         bl.addWidget(self.scan_on_start)
-        lang = ocr.language()
-        self.ocr = QCheckBox(
-            f"Texterkennung (OCR) für eingescannte PDFs – Sprache: {lang}" if lang
-            else "Texterkennung (OCR) – in Windows ist keine OCR-Sprache installiert"
-        )
-        self.ocr.setChecked(config.ocr_enabled and bool(lang))
-        self.ocr.setEnabled(bool(lang))
-        bl.addWidget(self.ocr)
         types_row = QHBoxLayout()
         types_row.addWidget(QLabel("Dateitypen:"))
         self.types: dict[str, QCheckBox] = {}
@@ -106,6 +105,9 @@ class SettingsDialog(QDialog):
         bl.addWidget(self.excludes)
         layout.addWidget(behaviour)
 
+        # ---------------------------------------------------- Texterkennung
+        layout.addWidget(self._build_ocr(config))
+
         # ---------------------------------------------------- Daten
         data = QHBoxLayout()
         data_label = QLabel(f"Index und Einstellungen liegen in: <b>{paths.data_dir()}</b>")
@@ -125,6 +127,48 @@ class SettingsDialog(QDialog):
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    # ---------------------------------------------------- Texterkennung
+    def _build_ocr(self, config: Config) -> QGroupBox:
+        box = QGroupBox("Texterkennung (OCR) für eingescannte PDFs")
+        ol = QVBoxLayout(box)
+        backend = ocr.backend()
+        langs = ocr.languages()
+        self.ocr = QCheckBox("Eingescannte Seiten ohne Textebene per Texterkennung lesen")
+        self.ocr.setChecked(config.ocr_enabled and bool(langs))
+        self.ocr.setEnabled(bool(langs))
+        ol.addWidget(self.ocr)
+        self.ocr_langs = QListWidget()
+        self.ocr_langs.setMaximumHeight(110)
+        selected = set(ocr.resolve(config.ocr_languages))
+        for lang in langs:
+            item = QListWidgetItem(f"{lang.name}  ({lang.code})")
+            item.setData(Qt.UserRole, lang.code)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(Qt.Checked if lang.code in selected else Qt.Unchecked)
+            self.ocr_langs.addItem(item)
+        self.ocr_langs.setEnabled(self.ocr.isChecked())
+        self.ocr.toggled.connect(self.ocr_langs.setEnabled)
+        if langs:
+            ol.addWidget(QLabel(f"Sprachen der Dokumente ({backend.name}) – mehrere möglich:"))
+            ol.addWidget(self.ocr_langs)
+        else:
+            missing = QLabel(
+                "Keine Texterkennung verfügbar. " + (
+                    "In Windows ist keine Sprache mit Texterkennung installiert." if IS_WINDOWS else
+                    "Bitte Tesseract installieren, z. B. „sudo apt install tesseract-ocr tesseract-ocr-deu“, "
+                    "und Kortan neu starten."))
+            missing.setWordWrap(True)
+            ol.addWidget(missing)
+        help_text = QLabel(OCR_HELP_WINDOWS if IS_WINDOWS else OCR_HELP_LINUX)
+        help_text.setProperty("class", "muted")
+        help_text.setWordWrap(True)
+        ol.addWidget(help_text)
+        return box
+
+    def _checked_ocr_languages(self) -> list[str]:
+        return [self.ocr_langs.item(i).data(Qt.UserRole) for i in range(self.ocr_langs.count())
+                if self.ocr_langs.item(i).checkState() == Qt.Checked]
 
     # ---------------------------------------------------- Orte bearbeiten
     def _add_root(self, path: str) -> None:
@@ -152,11 +196,12 @@ class SettingsDialog(QDialog):
             menu.addAction("Keine Laufwerke gefunden").setEnabled(False)
 
     def _add_network(self) -> None:
-        text, ok = QInputDialog.getText(self, "Netzwerkpfad", "Pfad zur Freigabe, z. B. \\\\server\\dokumente:")
+        example = "\\\\server\\dokumente" if IS_WINDOWS else "/mnt/server oder /run/user/1000/gvfs/…"
+        text, ok = QInputDialog.getText(self, "Netzwerkpfad", f"Pfad zur Freigabe bzw. zum eingehängten Netzlaufwerk, z. B. {example}:")
         if ok and text.strip():
             path = norm(text)
             if not path.startswith("\\\\") and not os.path.isabs(path):
-                QMessageBox.warning(self, "Netzwerkpfad", "Bitte einen vollständigen Pfad wie \\\\server\\freigabe angeben.")
+                QMessageBox.warning(self, "Netzwerkpfad", f"Bitte einen vollständigen Pfad angeben, z. B. {example}.")
                 return
             self._add_root(path)
 
@@ -176,7 +221,14 @@ class SettingsDialog(QDialog):
         self.config.roots = roots
         self.config.extensions = extensions
         self.config.scan_on_start = self.scan_on_start.isChecked()
+        ocr_languages = self._checked_ocr_languages()
+        if self.ocr.isChecked() and not ocr_languages:
+            QMessageBox.information(self, "Kortan", "Bitte mindestens eine Sprache für die Texterkennung auswählen "
+                                                    "oder die Texterkennung ausschalten.")
+            return
         self.config.ocr_enabled = self.ocr.isChecked()
+        if self.ocr_langs.count():
+            self.config.ocr_languages = ocr_languages
         self.config.max_file_mb = self.max_mb.value()
         self.config.excludes = [e.strip() for e in self.excludes.text().split(",") if e.strip()]
         self.config.first_run_done = True

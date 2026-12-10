@@ -49,17 +49,20 @@ RestartApplications=no
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+
 [CustomMessages]
 de.DataTitle=Speicherort für Suchindex und Einstellungen
 de.DataDesc=Wo soll Kortan seine Daten ablegen?
-de.DataText=Kortan speichert den Suchindex und die Einstellungen getrennt vom Programm. Der Index kann bei vielen Dokumenten einige Gigabyte groß werden. Wähle einen Ordner auf einem Laufwerk mit genügend freiem Platz.
-de.DataInsideApp=Bitte wähle für die Daten einen Ordner außerhalb des Programmordners.
+de.DataText=Vorgeschlagen ist der Installationsordner, damit Programm und Daten zusammenliegen. Du kannst aber auch einen anderen Ordner wählen. Der Index kann bei vielen Dokumenten einige Gigabyte groß werden – wähle ein Laufwerk mit genügend freiem Platz.
+de.DataTextAdmin=Bei einer Installation für alle Benutzer liegen die Daten im Unterordner „Daten“ des Installationsordners: Nur dieser Unterordner wird für alle Benutzer beschreibbar, die Programmdateien bleiben geschützt. Du kannst auch einen anderen Ordner wählen.
+de.DataIsAppAdmin=Bei einer Installation für alle Benutzer können die Daten nicht direkt im Programmordner liegen, weil dieser sonst für jeden Benutzer veränderbar wäre. Bitte wähle einen Unterordner (z. B. „Daten“) oder einen anderen Ordner.
 de.DeleteData=Sollen auch der Suchindex und die Einstellungen von Kortan gelöscht werden?%n%n%1%n%nDeine Dokumente selbst werden nicht angetastet.
 de.DesktopIcon=Desktop-Verknüpfung erstellen
 en.DataTitle=Location for search index and settings
 en.DataDesc=Where should Kortan store its data?
-en.DataText=Kortan keeps its search index and settings separate from the program. With many documents the index can grow to several gigabytes. Choose a folder on a drive with enough free space.
-en.DataInsideApp=Please choose a data folder outside the program folder.
+en.DataText=The install folder is suggested so that program and data stay together. You can choose another folder instead. With many documents the index can grow to several gigabytes – pick a drive with enough free space.
+en.DataTextAdmin=When installing for all users, data goes into the "Daten" subfolder of the install folder: only that subfolder is made writable for all users, the program files stay protected. You can choose another folder instead.
+en.DataIsAppAdmin=When installing for all users, the data cannot live directly in the program folder, because it would then be writable by every user. Please choose a subfolder (e.g. "Daten") or another folder.
 en.DeleteData=Do you also want to delete Kortan's search index and settings?%n%n%1%n%nYour documents themselves are not touched.
 en.DesktopIcon=Create a desktop shortcut
 
@@ -71,12 +74,19 @@ Source: "..\dist\Kortan\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdir
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
+[Dirs]
+; Datenordner anlegen. Bei Installation für alle Benutzer bekommt NUR der
+; Datenordner Schreibrechte für Benutzer (nie der Programmordner selbst).
+Name: "{code:GetDataDir}"; Flags: uninsneveruninstall; Check: not IsAdminInstallMode
+Name: "{code:GetDataDir}"; Permissions: users-modify; Flags: uninsneveruninstall; Check: IsAdminInstallMode
+
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Kortan"; ValueType: string; ValueName: "DataDir"; ValueData: "{code:GetDataDir}"; Flags: uninsdeletekey
+; HKA = HKCU bei Installation nur für mich, HKLM bei Installation für alle Benutzer
+Root: HKA; Subkey: "Software\Kortan"; ValueType: string; ValueName: "DataDir"; ValueData: "{code:GetDataDir}"; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
@@ -84,38 +94,73 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 [Code]
 var
   DataPage: TInputDirWizardPage;
+  PreviousDataDir: String;   { aus einer früheren Installation, sonst leer }
+  DataEdited: Boolean;       { Nutzer hat den Datenordner selbst geändert }
 
-function ExistingDataDir(): String;
+function RegisteredDataDir(): String;
 begin
-  if not RegQueryStringValue(HKCU, 'Software\Kortan', 'DataDir', Result) then
-    Result := ExpandConstant('{localappdata}\Kortan');
+  if not RegQueryStringValue(HKA, 'Software\Kortan', 'DataDir', Result) then
+    Result := '';
+end;
+
+{ Vorschlag: exakt der Installationsordner; für alle Benutzer dessen Unterordner "Daten". }
+function AutoDataDir(): String;
+begin
+  Result := RemoveBackslashUnlessRoot(WizardDirValue());
+  if IsAdminInstallMode() then
+    Result := AddBackslash(Result) + 'Daten';
+end;
+
+function SamePath(A, B: String): Boolean;
+begin
+  Result := CompareText(RemoveBackslashUnlessRoot(A), RemoveBackslashUnlessRoot(B)) = 0;
 end;
 
 procedure InitializeWizard();
+var
+  Text: String;
 begin
+  if IsAdminInstallMode() then
+    Text := CustomMessage('DataTextAdmin')
+  else
+    Text := CustomMessage('DataText');
   DataPage := CreateInputDirPage(wpSelectDir, CustomMessage('DataTitle'), CustomMessage('DataDesc'),
-    CustomMessage('DataText'), False, 'Kortan');
+    Text, False, 'Kortan');
   DataPage.Add('');
-  DataPage.Values[0] := ExistingDataDir();
+  PreviousDataDir := ExpandConstant('{param:DATADIR|}');
+  if PreviousDataDir = '' then
+    PreviousDataDir := RegisteredDataDir();
+  DataEdited := PreviousDataDir <> '';
+  if DataEdited then
+    DataPage.Values[0] := PreviousDataDir;
+end;
+
+{ Solange der Nutzer nichts eigenes eingetragen hat, folgt der Vorschlag dem
+  Installationsordner – auch wenn er nochmal zurückgeht und ihn ändert. }
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (CurPageID = DataPage.ID) and (not DataEdited) then
+    DataPage.Values[0] := AutoDataDir();
 end;
 
 function GetDataDir(Param: String): String;
 begin
-  Result := RemoveBackslashUnlessRoot(DataPage.Values[0]);
+  if DataEdited then
+    Result := RemoveBackslashUnlessRoot(DataPage.Values[0])
+  else
+    Result := AutoDataDir();
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
-var
-  AppDir, DataDir: String;
 begin
   Result := True;
   if CurPageID = DataPage.ID then
   begin
-    AppDir := Lowercase(AddBackslash(WizardDirValue()));
-    DataDir := Lowercase(AddBackslash(DataPage.Values[0]));
-    if Pos(AppDir, DataDir) = 1 then
+    if not SamePath(DataPage.Values[0], AutoDataDir()) then
+      DataEdited := True;
+    if IsAdminInstallMode() and SamePath(DataPage.Values[0], WizardDirValue()) then
     begin
-      MsgBox(CustomMessage('DataInsideApp'), mbError, MB_OK);
+      MsgBox(CustomMessage('DataIsAppAdmin'), mbError, MB_OK);
       Result := False;
     end;
   end;
@@ -129,15 +174,18 @@ begin
     Result := Result + NewLine + NewLine + MemoTasksInfo;
 end;
 
-{ Beim Deinstallieren nur Kortans eigene Dateien im Datenordner löschen –
-  niemals den ganzen Ordner blind, falls dort noch anderes liegt. }
+{ Beim Deinstallieren nur nach ausdrücklicher Rückfrage und nur Kortans eigene
+  Dateien löschen – niemals den ganzen Ordner blind (er kann der Programmordner
+  sein oder andere Dateien enthalten). }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir: String;
 begin
   if CurUninstallStep = usUninstall then
   begin
-    DataDir := ExistingDataDir();
+    DataDir := RemoveBackslashUnlessRoot(RegisteredDataDir());
+    if DataDir = '' then
+      DataDir := ExpandConstant('{localappdata}\Kortan');
     { Stille Deinstallation (z. B. bei Updates per Skript) behält die Daten immer. }
     if (not UninstallSilent()) and DirExists(DataDir) and
        (FileExists(DataDir + '\kortan.db') or FileExists(DataDir + '\config.json')) then
@@ -151,7 +199,7 @@ begin
         DeleteFile(DataDir + '\kortan.lock');
         DelTree(DataDir + '\vectors', True, True, True);
         DelTree(DataDir + '\logs', True, True, True);
-        RemoveDir(DataDir);
+        RemoveDir(DataDir);  { klappt nur, wenn der Ordner jetzt leer ist }
       end;
   end;
 end;

@@ -1,4 +1,4 @@
-"""Hell/Dunkel-Design passend zur Projekt-Webseite (folgt Windows)."""
+"""Hell/Dunkel-Design passend zur Projekt-Webseite (folgt dem System)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
@@ -49,7 +49,7 @@ def apply(app) -> dict:
     app.setPalette(pal)
     app.setStyleSheet(
         f"""
-        * {{ font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; font-size: 10pt; }}
+        * {{ font-family: "Segoe UI Variable Text", "Segoe UI", "Noto Sans", "Cantarell", "DejaVu Sans", sans-serif; font-size: 10pt; }}
         QMainWindow, QDialog {{ background: {c['bg']}; }}
         QLabel#title {{ font-size: 30pt; font-weight: 600; }}
         QLabel#subtitle, QLabel.muted, QLabel#status {{ color: {c['muted']}; }}

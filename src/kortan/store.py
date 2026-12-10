@@ -19,6 +19,7 @@ import numpy as np
 import pyarrow as pa
 
 from kortan import paths
+from kortan.paths import path_key
 from kortan.embedder import DIM
 
 log = logging.getLogger(__name__)
@@ -69,12 +70,14 @@ class Store:
 
     def _init_sqlite(self) -> None:
         c = self.conn
+        # Windows unterscheidet bei Pfaden keine Groß-/Kleinschreibung, Linux schon
+        collate = "COLLATE NOCASE" if paths.IS_WINDOWS else ""
         c.executescript(
-            """
+            f"""
             CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
             CREATE TABLE IF NOT EXISTS files (
                 id INTEGER PRIMARY KEY,
-                path TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                path TEXT NOT NULL UNIQUE {collate},
                 root TEXT NOT NULL,
                 size INTEGER NOT NULL,
                 mtime REAL NOT NULL,
@@ -113,12 +116,22 @@ class Store:
         except Exception:  # noqa: BLE001 - Tabelle existiert noch nicht
             self.table = self.lance.create_table(TABLE, schema=schema)
 
+    # ------------------------------------------------------------ Meta
+    def get_meta(self, key: str) -> str | None:
+        row = self.conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        with self._write_lock:
+            self.conn.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, value))
+            self.conn.commit()
+
     # ------------------------------------------------------------ Lesen
     def files_under(self, root: str) -> dict[str, FileRow]:
         rows = self.conn.execute(
             "SELECT id, path, size, mtime, status, message, chunks FROM files WHERE root = ?", (root,)
         ).fetchall()
-        return {r[1].lower(): FileRow(*r) for r in rows}
+        return {path_key(r[1]): FileRow(*r) for r in rows}
 
     def roots(self) -> list[str]:
         return [r[0] for r in self.conn.execute("SELECT DISTINCT root FROM files")]

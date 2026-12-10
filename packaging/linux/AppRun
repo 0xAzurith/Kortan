@@ -1,0 +1,4 @@
+#!/bin/sh
+# Startpunkt im AppImage: ruft das gebündelte Kortan-Programm auf.
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/lib/kortan/Kortan" "$@"

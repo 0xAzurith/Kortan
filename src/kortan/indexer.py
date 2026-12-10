@@ -10,12 +10,13 @@ import logging
 import os
 import re
 import stat
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from kortan import extract
+from kortan import extract, ocr, paths
 from kortan.config import Config
 from kortan.store import Chunk, Store
 
@@ -23,23 +24,42 @@ log = logging.getLogger(__name__)
 
 CHUNK_SIZE = 900
 CHUNK_OVERLAP = 150
+IS_WINDOWS = sys.platform == "win32"
+
+# Linux: Systemordner, die beim Durchsuchen von "/" nie betreten werden
+LINUX_SYSTEM_DIRS = ["/proc", "/sys", "/dev", "/run", "/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64",
+                     "/libx32", "/etc", "/var", "/boot", "/snap", "/tmp", "/opt", "/lost+found"]
+
+
+path_key = paths.path_key
 
 
 def norm(path: str) -> str:
-    p = os.path.normpath(os.path.expandvars(path.strip().strip('"')))
-    if re.fullmatch(r"[A-Za-z]:", p):
+    p = os.path.normpath(os.path.expanduser(os.path.expandvars(path.strip().strip('"'))))
+    if IS_WINDOWS and re.fullmatch(r"[A-Za-z]:", p):
         p += "\\"
     return p
 
 
 def system_dirs() -> set[str]:
-    """Windows- und Programmordner, die nie gescannt werden."""
-    out = set()
-    for var in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData"):
-        value = os.environ.get(var)
-        if value:
-            out.add(os.path.normcase(os.path.normpath(value)))
-    return out
+    """Ordner, die nie gescannt werden: System, Programme und Kortan selbst."""
+    found: list[str] = []
+    if IS_WINDOWS:
+        for var in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "ProgramData"):
+            value = os.environ.get(var)
+            if value:
+                found.append(value)
+    else:
+        found += LINUX_SYSTEM_DIRS
+    # Kortans eigener Programm- und Datenordner (können z. B. auf D:\Kortan liegen)
+    if getattr(sys, "frozen", False):
+        found.append(os.path.dirname(sys.executable))
+    found.append(str(paths.data_dir()))
+    return {path_key(os.path.normpath(p)) for p in found}
+
+
+def _with_sep(path: str) -> str:
+    return path_key(path).rstrip("\\/") + os.sep
 
 
 def effective_roots(roots: list[str]) -> list[str]:
@@ -47,8 +67,7 @@ def effective_roots(roots: list[str]) -> list[str]:
     cleaned = sorted({norm(r) for r in roots if r.strip()}, key=lambda r: len(r))
     result: list[str] = []
     for root in cleaned:
-        key = os.path.normcase(root).rstrip("\\") + "\\"
-        if not any(key.startswith(os.path.normcase(r).rstrip("\\") + "\\") for r in result):
+        if not any(_with_sep(root).startswith(_with_sep(r)) for r in result):
             result.append(root)
     return result
 
@@ -131,7 +150,7 @@ class Indexer:
                     if entry.is_dir(follow_symlinks=False):
                         if entry.name.lower() in excludes:
                             continue
-                        if os.path.normcase(entry.path) in blocked:
+                        if path_key(entry.path) in blocked:
                             continue
                         attrs = getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0)
                         if attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT:
@@ -152,6 +171,14 @@ class Indexer:
         started = time.time()
         report = ScanReport()
         roots = effective_roots(self.config.roots)
+
+        # Haben sich die OCR-Einstellungen (an/aus, Sprachen) geändert, werden
+        # Bild-Dokumente erneut erkannt – auch wenn die Datei selbst gleich blieb.
+        ocr_sig = ocr.signature(self.config.ocr_enabled, self.config.ocr_languages)
+        old_sig = self.store.get_meta("ocr")
+        redo_ocr = old_sig is not None and old_sig != ocr_sig
+        if redo_ocr:
+            log.info("OCR-Einstellung geändert (%s -> %s), Scans werden neu erkannt", old_sig, ocr_sig)
 
         # Ordner, die nicht mehr freigegeben sind, aus dem Index entfernen
         for old in self.store.roots():
@@ -174,14 +201,15 @@ class Indexer:
             known = self.store.files_under(root)
             seen: set[str] = set()
             for entry in entries:
-                key = entry.path.lower()
+                key = path_key(entry.path)
                 seen.add(key)
                 try:
                     st = entry.stat()
                 except OSError:
                     continue
                 old = known.get(key)
-                if old is None or old.size != st.st_size or abs(old.mtime - st.st_mtime) > 1e-3:
+                changed = old is None or old.size != st.st_size or abs(old.mtime - st.st_mtime) > 1e-3
+                if changed or (redo_ocr and old.status in (extract.OK_OCR, extract.NO_OCR)):
                     todo.append((root, entry, st))
             gone = [row.id for key, row in known.items() if key not in seen]
             if gone:
@@ -199,7 +227,8 @@ class Indexer:
             if st.st_size > max_bytes:
                 result = extract.Extraction(extract.TOO_LARGE, message=f"Größer als {self.config.max_file_mb} MB.")
             else:
-                result = extract.extract(path, self.config.ocr_enabled, self.config.ocr_max_pages, should_stop)
+                result = extract.extract(path, self.config.ocr_enabled, self.config.ocr_max_pages, should_stop,
+                                         self.config.ocr_languages)
             if should_stop():
                 break  # halb gelesene Datei nicht speichern, kommt beim nächsten Scan dran
             chunks = chunk_sections(result.sections) if result.status in extract.SEARCHABLE else []
@@ -218,6 +247,8 @@ class Indexer:
             report.indexed += 1
 
         report.cancelled = bool(should_stop())
+        if not report.cancelled and not report.unreachable:
+            self.store.set_meta("ocr", ocr_sig)
         if report.indexed or report.removed:
             progress("Räume auf", total, total, "")
             self.store.optimize()

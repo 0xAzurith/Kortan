@@ -46,7 +46,8 @@ def selftest(folder: str, report_file: str) -> int:
         hits = Searcher(store, embedder.shared).search("Wann kann ich das Büro kündigen?")
         result = {
             "ok": True,
-            "ocr": ocr.language(),
+            "ocr_backend": ocr.backend().name if ocr.available() else None,
+            "ocr_languages": ocr.resolve([]),
             "indexed": report.indexed,
             "stats": store.stats(),
             "problems": {os.path.basename(f.path): f.status for f in store.problem_files()},
@@ -84,7 +85,8 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
-    app.setWindowIcon(QIcon(str(paths.asset("kortan.ico"))))
+    app.setDesktopFileName("kortan")  # Linux: verknüpft das Fenster mit kortan.desktop (Symbol)
+    app.setWindowIcon(QIcon(str(paths.asset("kortan.ico" if sys.platform == "win32" else "kortan.png"))))
 
     from kortan.ui import theme
 
@@ -110,7 +112,13 @@ def main() -> int:
     window.show()
     from PySide6.QtCore import QTimer
 
-    QTimer.singleShot(150, window.startup)
+    if "--oberflaechentest" in sys.argv:
+        # Für automatische Tests: Fenster öffnen, kurz laufen lassen, beenden.
+        # Rückgabe 0 heißt: Qt, Plattform-Plugin und Fenster funktionieren.
+        logging.getLogger(__name__).info("Oberflächentest, Plattform: %s", app.platformName())
+        QTimer.singleShot(3000, app.quit)
+    else:
+        QTimer.singleShot(150, window.startup)
     code = app.exec()
     lock.unlock()
     return code

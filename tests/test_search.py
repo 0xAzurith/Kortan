@@ -56,6 +56,27 @@ def test_index_search_update_and_remove(tmp_path, sample_dir, embedder):
     assert all(h.name != "Protokoll Teamsitzung Oktober.docx" for h in searcher.search("Urlaubsplanung"))
 
 
+def test_changed_ocr_settings_reprocess_scans(tmp_path, sample_dir, embedder):
+    docs = tmp_path / "docs"
+    shutil.copytree(sample_dir, docs)
+    store = Store(tmp_path / "data")
+    cfg = Config(roots=[str(docs)], ocr_enabled=False)
+    indexer = Indexer(store, cfg, lambda: embedder)
+    indexer.scan()
+    scan = "Rechnung Elektro Schmidt (Scan).pdf"
+    status = {os.path.basename(f.path): f.status for f in store.problem_files()}
+    assert status[scan] == "no_ocr"
+    assert indexer.scan().indexed == 0  # nichts geändert
+
+    cfg.ocr_enabled = True  # Texterkennung eingeschaltet -> nur der Scan wird neu gelesen
+    report = indexer.scan()
+    from kortan import ocr
+
+    if ocr.available():
+        assert report.indexed == 1
+        assert scan not in {os.path.basename(f.path) for f in store.problem_files()}
+
+
 def test_unreachable_root_keeps_index(tmp_path, sample_dir, embedder):
     docs = tmp_path / "docs"
     shutil.copytree(sample_dir, docs)

@@ -86,10 +86,16 @@ def _scan_pdf(path: Path, text: str) -> None:
 
     img = Image.new("RGB", (1654, 2339), "white")  # A4 bei 200 dpi
     draw = ImageDraw.Draw(img)
-    try:
-        font = ImageFont.truetype("arial.ttf", 44)
-    except OSError:
-        font = ImageFont.load_default()
+    font = None
+    for name in ("arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf",
+                 "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        try:
+            font = ImageFont.truetype(name, 44)
+            break
+        except OSError:
+            continue
+    if font is None:
+        font = ImageFont.load_default(size=44)
     y = 200
     for line in text.split("\n"):
         draw.text((150, y), line, fill="black", font=font)

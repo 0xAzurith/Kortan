@@ -1,11 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller-Bauplan für Kortan (Ordner-Build, wird danach von Inno Setup verpackt).
+# PyInstaller-Bauplan für Kortan (Ordner-Build).
+# Windows: danach von Inno Setup verpackt (bauen.ps1).
+# Linux:   danach als AppImage verpackt (packaging/linux/bauen-linux.sh).
+import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_all, collect_submodules, copy_metadata
-from PyInstaller.utils.win32.versioninfo import (
-    FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo,
-)
+
+WINDOWS = sys.platform == "win32"
 
 ROOT = Path(SPECPATH)
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -17,7 +19,18 @@ datas = [
     (str(ROOT / "assets" / "kortan.png"), "assets"),
 ]
 binaries = []
-hiddenimports = collect_submodules("winrt")
+hiddenimports = collect_submodules("winrt") if WINDOWS else []
+
+if not WINDOWS:
+    # Qt braucht für X11 einige xcb-Bibliotheken, die auf schlanken Systemen
+    # fehlen (v. a. libxcb-cursor0) – sie werden mitgeliefert.
+    for lib in ("libxcb-cursor.so.0", "libxcb-icccm.so.4", "libxcb-image.so.0", "libxcb-keysyms.so.1",
+                "libxcb-render-util.so.0", "libxcb-util.so.1"):
+        for libdir in ("/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib"):
+            candidate = Path(libdir) / lib
+            if candidate.exists():
+                binaries.append((str(candidate), "."))
+                break
 
 for pkg in ("lancedb", "lance_namespace", "lance_namespace_urllib3_client"):
     try:
@@ -33,22 +46,28 @@ for pkg in ("lancedb", "pyarrow", "pydantic", "tokenizers", "onnxruntime"):
     except Exception:
         pass
 
-version_info = VSVersionInfo(
-    ffi=FixedFileInfo(filevers=nums, prodvers=nums),
-    kids=[
-        StringFileInfo([StringTable("040704B0", [
-            StringStruct("ProductName", "Kortan"),
-            StringStruct("FileDescription", "Kortan – lokale Dokumentensuche"),
-            StringStruct("FileVersion", VERSION),
-            StringStruct("ProductVersion", VERSION),
-            StringStruct("OriginalFilename", "Kortan.exe"),
-            StringStruct("InternalName", "Kortan"),
-            StringStruct("CompanyName", "0xAzurith"),
-            StringStruct("LegalCopyright", "Copyright (C) 2026 0xAzurith - GNU GPLv3"),
-        ])]),
-        VarFileInfo([VarStruct("Translation", [0x0407, 1200])]),
-    ],
-)
+version_info = None
+if WINDOWS:
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo,
+    )
+
+    version_info = VSVersionInfo(
+        ffi=FixedFileInfo(filevers=nums, prodvers=nums),
+        kids=[
+            StringFileInfo([StringTable("040704B0", [
+                StringStruct("ProductName", "Kortan"),
+                StringStruct("FileDescription", "Kortan – lokale Dokumentensuche"),
+                StringStruct("FileVersion", VERSION),
+                StringStruct("ProductVersion", VERSION),
+                StringStruct("OriginalFilename", "Kortan.exe"),
+                StringStruct("InternalName", "Kortan"),
+                StringStruct("CompanyName", "0xAzurith"),
+                StringStruct("LegalCopyright", "Copyright (C) 2026 0xAzurith - GNU GPLv3"),
+            ])]),
+            VarFileInfo([VarStruct("Translation", [0x0407, 1200])]),
+        ],
+    )
 
 a = Analysis(
     [str(ROOT / "src" / "kortan" / "__main__.py")],
@@ -66,7 +85,8 @@ a = Analysis(
 )
 
 # Ballast, den Kortan nicht braucht (spart ~60 MB)
-DROP = ("opengl32sw.dll", "arrow_flight.dll", "arrow_python_flight.dll", "_avif.", "hf_xet")
+DROP = ("opengl32sw.dll", "arrow_flight.dll", "arrow_python_flight.dll", "libarrow_flight",
+        "libarrow_python_flight", "_avif.", "hf_xet")
 
 
 def keep(entry):
@@ -83,7 +103,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name="Kortan",
-    icon=str(ROOT / "assets" / "kortan.ico"),
+    icon=str(ROOT / "assets" / "kortan.ico") if WINDOWS else None,
     version=version_info,
     console=False,
     upx=False,

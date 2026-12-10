@@ -1,4 +1,4 @@
-"""Erzeugt assets/kortan.png, assets/kortan.ico und docs/logo.png.
+"""Erzeugt assets/kortan.png, assets/kortan.ico, assets/logo-128.png und assets/wizard-small.bmp.
 
 Motiv: Lupe über drei Textzeilen auf dunklem, abgerundetem Quadrat.
 """
@@ -40,8 +40,8 @@ def main() -> None:
     img.resize((256, 256), Image.LANCZOS).save(
         ROOT / "assets" / "kortan.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
     )
-    (ROOT / "docs").mkdir(exist_ok=True)
-    img.resize((128, 128), Image.LANCZOS).save(ROOT / "docs" / "logo.png")
+    # Kleines Logo, z. B. für die Hauptseite (company-website)
+    img.resize((128, 128), Image.LANCZOS).save(ROOT / "assets" / "logo-128.png")
     # Kleines Bild für den Installer-Assistenten (55x58 bzw. 2x)
     small = Image.new("RGB", (110, 116), (255, 255, 255))
     small.paste(img.resize((100, 100), Image.LANCZOS), (5, 8), img.resize((100, 100), Image.LANCZOS))

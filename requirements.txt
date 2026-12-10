@@ -1,4 +1,4 @@
-# Laufzeit-Abhängigkeiten von Kortan (getestet mit Python 3.12, Windows 11)
+# Laufzeit-Abhängigkeiten von Kortan (getestet mit Python 3.12 unter Windows 11 und Ubuntu 22.04)
 PySide6-Essentials==6.12.1
 pypdfium2==5.15.2
 python-docx==1.2.0
@@ -9,10 +9,12 @@ lancedb==0.42.1
 pyarrow==26.0.1
 numpy==2.5.5
 pillow==13.0.0
-winrt-runtime==4.2.1
-winrt-Windows.Foundation==4!10.0.28000.2957
-winrt-Windows.Foundation.Collections==4!10.0.28000.2957
-winrt-Windows.Globalization==4!10.0.28000.2957
-winrt-Windows.Graphics.Imaging==4!10.0.28000.2957
-winrt-Windows.Media.Ocr==4!10.0.28000.2957
-winrt-Windows.Storage.Streams==4!10.0.28000.2957
+# Nur Windows: Zugriff auf die eingebaute Windows-Texterkennung.
+# Unter Linux nutzt Kortan stattdessen das Systemprogramm "tesseract".
+winrt-runtime==4.2.1; sys_platform == "win32"
+winrt-Windows.Foundation==4!10.0.28000.2957; sys_platform == "win32"
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957; sys_platform == "win32"
+winrt-Windows.Globalization==4!10.0.28000.2957; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging==4!10.0.28000.2957; sys_platform == "win32"
+winrt-Windows.Media.Ocr==4!10.0.28000.2957; sys_platform == "win32"
+winrt-Windows.Storage.Streams==4!10.0.28000.2957; sys_platform == "win32"

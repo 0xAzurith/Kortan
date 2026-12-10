@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Kortan
+GenericName=Dokumentensuche
+GenericName[en]=Document search
+Comment=Lokale, KI-gestützte Dokumentensuche – offline, ohne Cloud
+Comment[en]=Local AI-powered document search – offline, no cloud
+Exec=kortan
+Icon=kortan
+Terminal=false
+Categories=Office;Utility;
+Keywords=Suche;Dokumente;PDF;OCR;search;documents;
+StartupWMClass=kortan

@@ -5,6 +5,7 @@ import html
 import logging
 import os
 import re
+import sys
 import time
 
 from PySide6.QtCore import QSize, Qt, QThreadPool, QTimer
@@ -112,7 +113,7 @@ class MainWindow(QMainWindow):
         self.last_report: ScanReport | None = None
 
         self.setWindowTitle(APP_NAME)
-        self.setWindowIcon(QIcon(str(paths.asset("kortan.ico"))))
+        self.setWindowIcon(QIcon(str(paths.asset("kortan.ico" if sys.platform == "win32" else "kortan.png"))))
         self.resize(1040, 760)
         self.setMinimumSize(720, 520)
         self._build()
@@ -445,11 +446,11 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ Dialoge
     def open_settings(self, first_run: bool = False) -> None:
         before = (list(self.config.roots), list(self.config.extensions), list(self.config.excludes),
-                  self.config.ocr_enabled, self.config.max_file_mb)
+                  self.config.ocr_enabled, list(self.config.ocr_languages), self.config.max_file_mb)
         dialog = SettingsDialog(self.config, first_run=first_run, parent=self)
         if dialog.exec():
             after = (list(self.config.roots), list(self.config.extensions), list(self.config.excludes),
-                     self.config.ocr_enabled, self.config.max_file_mb)
+                     self.config.ocr_enabled, list(self.config.ocr_languages), self.config.max_file_mb)
             if after != before or first_run:
                 if self.scan_thread is not None:
                     QMessageBox.information(self, APP_NAME, "Die neuen Einstellungen gelten ab dem nächsten Scan.")
