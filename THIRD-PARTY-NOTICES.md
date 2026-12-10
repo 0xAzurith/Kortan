@@ -1,7 +1,8 @@
 # Komponenten Dritter
 
-Kortan bündelt die folgenden Bibliotheken und Daten. Alle Lizenzen erlauben auch
-die kommerzielle Weitergabe. Bewusst **nicht** verwendet wird PyMuPDF (AGPL).
+Kortan selbst steht unter der GNU GPLv3 (siehe [LICENSE](LICENSE)). Es bündelt die
+folgenden Bibliotheken und Daten; alle Lizenzen sind mit der GPLv3 vereinbar
+(MIT, BSD, Apache-2.0, LGPL-3.0, PSF).
 
 | Komponente | Zweck | Lizenz |
 |---|---|---|

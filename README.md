@@ -6,11 +6,13 @@
 
 <p align="center">
   <b>Lokale, KI-gestützte Dokumentensuche für Windows.</b><br>
-  Findet PDFs, Word- und Excel-Dateien nach ihrem Inhalt – komplett offline, ohne Cloud.
+  Findet PDFs, Word- und Excel-Dateien nach ihrem Inhalt – komplett offline, ohne Cloud.<br>
+  Kostenlos und Open Source unter der <a href="LICENSE">GNU GPLv3</a>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/0xAzurith/Kortan/releases/latest">Download</a> ·
+  <a href="https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe">Download (Kortan-Setup.exe)</a> ·
+  <a href="https://github.com/0xAzurith/Kortan/releases">Alle Versionen</a> ·
   <a href="https://0xazurith.github.io/company-website/">Hauptseite</a> <i>(⚠️ Platzhalter-Link, noch nicht online)</i>
 </p>
 
@@ -28,6 +30,7 @@
 - **Robust bei geschützten Dateien** – passwortgeschützte oder beschädigte Dateien brechen den Scan nie ab. Sie werden als „Geschützt / Nicht durchsuchbar“ gespeichert und sind über die Statuszeile einsehbar.
 - **Kein Hintergrunddienst** – beim Programmstart werden nur neue und geänderte Dateien eingelesen; der Knopf **Neu scannen** (oder `F5`) gleicht jederzeit manuell ab.
 - **100 % offline** – das KI-Modell ist eingebaut, es gibt kein Konto, keine Telemetrie und keine Netzwerkverbindung.
+- **Kostenlos und quelloffen** – Freeware ohne Werbung, ohne Abo und ohne gesperrte Funktionen, Quelltext unter der GPLv3.
 
 ## Installation
 
@@ -125,4 +128,26 @@ tools/             Hilfsskripte für Modell, Beispieldaten, Screenshots, Logo
 
 ## Lizenz
 
-Siehe [LICENSE.md](LICENSE.md). Verwendete Komponenten Dritter: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Kortan ist **kostenlose Freeware und Open Source** unter der
+[GNU General Public License, Version 3](LICENSE) (GPLv3).
+
+```
+Kortan – lokale, KI-gestützte Dokumentensuche
+Copyright (C) 2026 0xAzurith
+
+Dieses Programm ist freie Software: Sie können es unter den Bedingungen der
+GNU General Public License, wie von der Free Software Foundation veröffentlicht,
+weitergeben und/oder modifizieren, gemäß Version 3 der Lizenz.
+
+Dieses Programm wird in der Hoffnung verbreitet, dass es nützlich ist, aber
+OHNE JEDE GEWÄHRLEISTUNG; sogar ohne die implizite Gewährleistung der
+MARKTFÄHIGKEIT oder EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Details finden Sie in
+der GNU General Public License.
+```
+
+Was das praktisch bedeutet:
+
+- Du darfst Kortan kostenlos nutzen – privat und beruflich –, weitergeben, den Quelltext lesen und verändern.
+- Wer Kortan oder eine veränderte Fassung weitergibt, muss das **ebenfalls unter der GPLv3 und mit vollständigem Quelltext** tun. Den Code zu übernehmen und als geschlossene, proprietäre Software zu verkaufen, ist damit nicht erlaubt.
+
+Maßgeblich ist allein der englische Lizenztext in [LICENSE](LICENSE). Verwendete Komponenten Dritter und ihre Lizenzen (alle mit der GPLv3 vereinbar): [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -43,6 +43,8 @@ version_info = VSVersionInfo(
             StringStruct("ProductVersion", VERSION),
             StringStruct("OriginalFilename", "Kortan.exe"),
             StringStruct("InternalName", "Kortan"),
+            StringStruct("CompanyName", "0xAzurith"),
+            StringStruct("LegalCopyright", "Copyright (C) 2026 0xAzurith - GNU GPLv3"),
         ])]),
         VarFileInfo([VarStruct("Translation", [0x0407, 1200])]),
     ],

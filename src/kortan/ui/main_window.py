@@ -260,8 +260,14 @@ class MainWindow(QMainWindow):
         self.scanbar.hide()
         layout.addWidget(self.scanbar)
 
-        about = QLabel(f"v{__version__}")
+        about = QLabel(f"v{__version__} · Freeware · GPLv3")
         about.setObjectName("status")
+        about.setToolTip(
+            "Kortan – Copyright (C) 2026 0xAzurith\n"
+            "Freie Software unter der GNU General Public License v3. Ohne jede Gewährleistung.\n"
+            "Lizenztext: LICENSE.txt im Installationsordner.\n"
+            "Quelltext: https://github.com/0xAzurith/Kortan"
+        )
         self.statusBar().addPermanentWidget(about)
         self.statusBar().setSizeGripEnabled(False)
 

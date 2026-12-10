@@ -12,7 +12,12 @@ AppId={{6B3F5E0A-2C41-4D8E-9A57-4F1C2B7D9E31}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher={#AppName}
+AppPublisher=0xAzurith
+AppCopyright=Copyright (C) 2026 0xAzurith – GNU GPLv3
+AppPublisherURL=https://github.com/0xAzurith/Kortan
+AppSupportURL=https://github.com/0xAzurith/Kortan/issues
+; Lizenzseite im Assistenten: vollständiger Text der GNU GPLv3
+LicenseFile=..\LICENSE
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription={#AppName} Setup
 ; Installationsordner ist frei wählbar (Seite wird immer angezeigt).
@@ -63,7 +68,7 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
 [Files]
 Source: "..\dist\Kortan\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\LICENSE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
