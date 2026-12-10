@@ -5,14 +5,14 @@
 <h1 align="center">Kortan</h1>
 
 <p align="center">
-  <b>Lokale, KI-gestützte Dokumentensuche für Windows und Linux.</b><br>
+  <b>Lokale, KI-gestützte Dokumentensuche für Windows.</b> <i>(Linux-Version folgt)</i><br>
   Findet PDFs, Word- und Excel-Dateien nach ihrem Inhalt – komplett offline, ohne Cloud.<br>
   Kostenlos und Open Source unter der <a href="LICENSE">GNU GPLv3</a>.
 </p>
 
 <p align="center">
   <a href="https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe">Download für Windows</a> ·
-  <a href="https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-x86_64.AppImage">Download für Linux (AppImage)</a> ·
+  <a href="https://github.com/0xAzurith/Kortan/releases/tag/v1.0.0">Version 1.0.0</a> ·
   <a href="https://github.com/0xAzurith/Kortan/releases">Alle Versionen</a> ·
   <a href="https://0xazurith.github.io/company-website/">Hauptseite</a> <i>(⚠️ Platzhalter-Link, noch nicht online)</i>
 </p>
@@ -52,9 +52,9 @@ Systemvoraussetzungen: Windows 10 oder 11 (64 Bit), ca. 700 MB Speicherplatz fü
 
 Beim Deinstallieren fragt Kortan ausdrücklich, ob Suchindex und Einstellungen ebenfalls gelöscht werden sollen; gelöscht werden dann nur Kortans eigene Dateien. Deine Dokumente werden nie verändert.
 
-### Linux
+### Linux (folgt)
 
-Kortan gibt es als **AppImage** für x86_64 (getestet auf Ubuntu 22.04; läuft auf Distributionen mit glibc 2.35 oder neuer).
+Die Linux-Version erscheint mit einem späteren Release als **AppImage** für x86_64 (Distributionen mit glibc 2.35 oder neuer, z. B. Ubuntu 22.04). Der Code ist bereits plattformübergreifend; wer möchte, kann das AppImage schon jetzt selbst bauen (siehe [Entwickeln → Linux](#linux)). So wird es danach genutzt:
 
 ```bash
 # 1. Texterkennung installieren (Debian/Ubuntu; andere Distributionen: Paket "tesseract")
@@ -139,7 +139,7 @@ bash packaging/linux/bauen-linux.sh        # Tests, PyInstaller, AppImage -> dis
 PYTHONPATH=src .venv-linux/bin/python -m kortan   # direkt aus dem Quelltext starten
 ```
 
-Bei jedem Push auf `main` testet und baut GitHub Actions ([`.github/workflows/linux.yml`](.github/workflows/linux.yml)) die Linux-Version auf Ubuntu 22.04 – inklusive Selbsttest mit Texterkennung und einem Oberflächentest unter X11. Bei einem neuen Release wird das AppImage automatisch angehängt.
+Bei jedem Push auf `main` testet und baut GitHub Actions ([`.github/workflows/linux.yml`](.github/workflows/linux.yml)) die Linux-Version auf Ubuntu 22.04 – inklusive Selbsttest mit Texterkennung und einem Oberflächentest unter X11. Sobald die Linux-Version offiziell erscheint, wird das AppImage über denselben Workflow (manuell gestartet, mit Angabe des Release-Tags) an das Release angehängt.
 
 Weitere Werkzeuge in `tools\`:
 

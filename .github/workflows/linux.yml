@@ -1,13 +1,16 @@
-# Testet und baut Kortan unter Linux und hängt das AppImage an Releases an.
+# Testet und baut Kortan unter Linux; hängt das AppImage nur auf Wunsch an ein Release an.
 name: Linux
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "AppImage an dieses Release anhängen (z. B. v1.1.0); leer = nur bauen und testen"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths-ignore: ["**.md", "LICENSE", "installer/**", "bauen.ps1"]
-  release:
-    types: [published]
 
 permissions:
   contents: write  # nur für das Hochladen an ein Release
@@ -79,9 +82,11 @@ jobs:
           retention-days: 14
 
       - name: An das Release anhängen
-        if: github.event_name == 'release'
+        # Nur auf ausdrücklichen Wunsch: die Linux-Version wird separat freigegeben.
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
         run: >
-          gh release upload "${{ github.event.release.tag_name }}"
+          gh release upload "$TAG"
           dist/Kortan-x86_64.AppImage dist/Kortan-x86_64.AppImage.sha256 --clobber
