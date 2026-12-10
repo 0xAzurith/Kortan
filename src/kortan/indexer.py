@@ -64,7 +64,7 @@ def _with_sep(path: str) -> str:
 
 def effective_roots(roots: list[str]) -> list[str]:
     """Entfernt doppelte und verschachtelte Ordner (D:\\ deckt D:\\Akten ab)."""
-    cleaned = sorted({norm(r) for r in roots if r.strip()}, key=lambda r: len(r))
+    cleaned = sorted({norm(r) for r in roots if r.strip()}, key=lambda r: (len(r), r))
     result: list[str] = []
     for root in cleaned:
         if not any(_with_sep(root).startswith(_with_sep(r)) for r in result):
