@@ -10,12 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://0xazurith.github.io/Kortan/">Webseite</a> ·
   <a href="https://github.com/0xAzurith/Kortan/releases/latest">Download</a> ·
-  <a href="https://0xazurith.github.io/company-website/">Hauptseite</a>
+  <a href="https://0xazurith.github.io/company-website/">Hauptseite</a> <i>(⚠️ Platzhalter-Link, noch nicht online)</i>
 </p>
 
-![Kortan beantwortet die Frage „Wann kann ich das Büro kündigen?“ mit dem passenden Abschnitt aus einem Mietvertrag](docs/suche.png)
+![Kortan beantwortet die Frage „Wann kann ich das Büro kündigen?“ mit dem passenden Abschnitt aus einem Mietvertrag](assets/screenshots/suche.png)
+
+> Kortan hat keine eigene Webseite. Vorgestellt wird es zusammen mit den anderen Tools auf der **[Hauptseite](https://0xazurith.github.io/company-website/)** – ⚠️ *Platzhalter-Link, noch nicht online.*
 
 ## Was Kortan kann
 
@@ -102,7 +103,7 @@ Weitere Werkzeuge in `tools\`:
 | Skript | Zweck |
 |---|---|
 | `beispiele_erzeugen.py` | Erfundene Beispieldokumente (Text-PDF, Scan-PDF, verschlüsselte PDF, Word, Excel) |
-| `screenshots.py` | Screenshots für README und Webseite mit Beispieldaten |
+| `screenshots.py` | Screenshots für README und Hauptseite mit Beispieldaten (landen in `assets/screenshots`) |
 | `logo_erzeugen.py` | Logo und Programmsymbol |
 
 Die gepackte Version lässt sich ohne Oberfläche prüfen:
@@ -118,7 +119,7 @@ src/kortan/        Programmcode (Scanner, Extraktion, OCR, Index, Suche)
 src/kortan/ui/     Oberfläche (Hauptfenster, Einstellungen, Problemliste)
 tests/             pytest-Tests
 installer/         Inno-Setup-Skript
-docs/              Projekt-Webseite (GitHub Pages)
+assets/            Logo, Programmsymbol und Screenshots
 tools/             Hilfsskripte für Modell, Beispieldaten, Screenshots, Logo
 ```
 

@@ -29,7 +29,7 @@ from kortan.config import Config  # noqa: E402
 from kortan.indexer import Indexer  # noqa: E402
 from kortan.store import Store  # noqa: E402
 
-OUT = ROOT / "docs"
+OUT = ROOT / "assets" / "screenshots"
 
 
 def wait(ms: int) -> None:
