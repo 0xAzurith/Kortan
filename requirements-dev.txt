@@ -1,0 +1,5 @@
+-r requirements.txt
+# Nur für Entwicklung, Tests und Build
+pyinstaller==6.22.3
+pytest==9.2.0
+pypdf==7.3.1

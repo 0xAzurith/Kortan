@@ -1,0 +1,30 @@
+# Gebautes Programm
+build/
+dist/
+*.exe
+
+# KI-Modell: zu groß für Git, wird mit tools/modell_laden.py geholt
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Lokale Daten, Protokolle, Beispieldaten
+*.log
+beispieldaten/
+Kortan-Daten/
+
+# Editoren und Windows
+.vs/
+.vscode/
+.idea/
+.claude/settings.local.json
+*.key
+*.pem
+.env
+Thumbs.db
+desktop.ini

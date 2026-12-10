@@ -1,0 +1,165 @@
+/*
+ * Übersetzungen der Kortan-Website (Deutsch / English).
+ * Jeder Text der Seite hat hier einen Schlüssel; im HTML steht er als data-i18n="…".
+ * Das Sprachmodul i18n.js ist identisch mit dem der Unternehmens-Website.
+ */
+window.I18N = {
+  default: "de",
+  languages: ["de", "en"],
+  strings: {
+    de: {
+      "meta.title": "Kortan – lokale KI-Dokumentensuche",
+      "meta.description": "Kortan findet Dokumente nach ihrem Inhalt – PDF, Word und Excel, auch eingescannte Belege. Komplett offline, ohne Cloud.",
+
+      "common.skip": "Zum Inhalt springen",
+      "common.nav": "Hauptnavigation",
+      "common.menu": "Menü öffnen",
+      "common.langGroup": "Sprache wählen",
+      "common.themeToLight": "Helles Design",
+      "common.themeToDark": "Dunkles Design",
+      "common.back": "Hauptseite",
+      "common.backTitle": "Zur Hauptseite mit allen Tools",
+
+      "nav.features": "Funktionen",
+      "nav.how": "So funktioniert's",
+      "nav.privacy": "Datenschutz",
+      "nav.github": "GitHub",
+
+      "hero.eyebrow": "Dokumentensuche · Windows 10 & 11",
+      "hero.title": "Finde Dokumente nach dem, was drinsteht",
+      "hero.text": "Kortan durchsucht deine PDFs, Word- und Excel-Dateien nach ihrem Inhalt – auch eingescannte Belege. Die KI läuft komplett auf deinem PC, ohne Cloud und ohne Konto.",
+      "hero.download": "Kortan-Setup.exe herunterladen",
+      "hero.how": "So funktioniert's",
+      "hero.fact1": "100 % offline",
+      "hero.fact2": "Versteht Inhalte, nicht nur Wörter",
+      "hero.fact3": "Mit Texterkennung für Scans",
+
+      "img.searchAlt": "Kortan zeigt zur Frage „Wann kann ich das Büro kündigen?“ den passenden Abschnitt aus einem Mietvertrag",
+      "img.setupAlt": "Ersteinrichtung: Auswahl der Ordner, Laufwerke und Netzwerkpfade",
+      "img.protectedAlt": "Liste nicht durchsuchbarer Dateien mit dem Status „Geschützt“",
+
+      "features.eyebrow": "Funktionen",
+      "features.title": "Suchen wie in einer Suchmaschine – nur in deinen eigenen Dateien",
+      "features.f1Title": "Versteht, was du meinst",
+      "features.f1Text": "„Wann kann ich das Büro kündigen?“ findet auch den Vertrag, in dem „Kündigungsfrist von sechs Monaten“ steht.",
+      "features.f2Title": "Und findet exakte Begriffe",
+      "features.f2Text": "Rechnungs- und Seriennummern oder Namen werden wortgenau gefunden und in der Vorschau markiert.",
+      "features.f3Title": "PDF, Word und Excel",
+      "features.f3Text": "Liest .pdf, .docx, .xlsx sowie Textdateien – mit Seitenzahl bzw. Tabellenblatt zur Fundstelle.",
+      "features.f4Title": "Auch eingescannte Belege",
+      "features.f4Text": "Bild-PDFs ohne Text werden mit der in Windows eingebauten Texterkennung lesbar gemacht.",
+      "features.f5Title": "Ordner, Laufwerke, Netzwerk",
+      "features.f5Text": "Du legst genau fest, wo gesucht wird – inklusive aller Unterordner und Netzlaufwerke.",
+      "features.f6Title": "Geschützte Dateien im Blick",
+      "features.f6Text": "Passwortgeschützte oder beschädigte Dateien bremsen nichts aus – sie werden übersichtlich aufgelistet.",
+      "features.formats": "Unterstützte Formate",
+
+      "how.eyebrow": "So funktioniert's",
+      "how.title": "In drei Schritten startklar",
+      "how.s1Title": "Installieren",
+      "how.s1Text": "Du wählst selbst, wo Kortan installiert wird und wo der Suchindex liegt – zum Beispiel auf Laufwerk D:.",
+      "how.s2Title": "Orte freigeben",
+      "how.s2Text": "Beim ersten Start legst du fest, welche Ordner oder Laufwerke durchsucht werden dürfen. Nur dort liest Kortan.",
+      "how.s3Title": "Fragen stellen",
+      "how.s3Text": "Tippe eine Frage oder Stichworte ein und öffne das passende Dokument mit einem Klick.",
+      "how.caption": "Screenshots mit Beispieldaten. Die Programmoberfläche ist auf Deutsch.",
+      "how.note": "<strong>Ohne Hintergrunddienst:</strong> Kortan prüft beim Programmstart, was neu ist oder sich geändert hat, und nur dann. Einen kompletten Abgleich startest du jederzeit mit dem Knopf „Neu scannen“.",
+
+      "privacy.eyebrow": "Datenschutz",
+      "privacy.title": "Deine Dokumente verlassen nie deinen PC",
+      "privacy.p1Title": "Kein Internet nötig",
+      "privacy.p1Text": "Das KI-Modell ist im Programm enthalten. Kortan baut keine Verbindung ins Internet auf.",
+      "privacy.p2Title": "Kein Konto, kein Tracking",
+      "privacy.p2Text": "Keine Anmeldung, keine Telemetrie, keine Werbung.",
+      "privacy.p3Title": "Nur lesen, nie ändern",
+      "privacy.p3Text": "Kortan öffnet deine Dateien ausschließlich lesend. Verschoben oder gelöscht wird nichts.",
+
+      "cta.eyebrow": "Download",
+      "cta.title": "Kortan ausprobieren",
+      "cta.text": "Für Windows 10 und 11 (64 Bit). Der Installer fragt nach dem Installationsordner und dem Speicherort für den Suchindex.",
+      "cta.releases": "Alle Versionen",
+
+      "footer.links": "Links",
+      "footer.main": "Hauptseite",
+      "footer.github": "GitHub",
+      "footer.issues": "Problem melden"
+    },
+    en: {
+      "meta.title": "Kortan – local AI document search",
+      "meta.description": "Kortan finds documents by what they say – PDF, Word and Excel, even scanned paperwork. Fully offline, no cloud.",
+
+      "common.skip": "Skip to content",
+      "common.nav": "Main navigation",
+      "common.menu": "Open menu",
+      "common.langGroup": "Choose language",
+      "common.themeToLight": "Switch to light theme",
+      "common.themeToDark": "Switch to dark theme",
+      "common.back": "Main site",
+      "common.backTitle": "Back to the main site with all tools",
+
+      "nav.features": "Features",
+      "nav.how": "How it works",
+      "nav.privacy": "Privacy",
+      "nav.github": "GitHub",
+
+      "hero.eyebrow": "Document search · Windows 10 & 11",
+      "hero.title": "Find documents by what's inside them",
+      "hero.text": "Kortan searches your PDFs, Word and Excel files by their content – even scanned paperwork. The AI runs entirely on your PC, with no cloud and no account.",
+      "hero.download": "Download Kortan-Setup.exe",
+      "hero.how": "How it works",
+      "hero.fact1": "100% offline",
+      "hero.fact2": "Understands meaning, not just words",
+      "hero.fact3": "Text recognition for scans",
+
+      "img.searchAlt": "Kortan answers the question “When can I cancel the office lease?” with the matching section of a lease",
+      "img.setupAlt": "First-run setup: choosing folders, drives and network paths",
+      "img.protectedAlt": "List of files that can't be searched, marked as protected",
+
+      "features.eyebrow": "Features",
+      "features.title": "Search like a search engine – only in your own files",
+      "features.f1Title": "Understands what you mean",
+      "features.f1Text": "Asking when you can cancel the office finds the lease that mentions a “six-month notice period”.",
+      "features.f2Title": "And finds exact terms",
+      "features.f2Text": "Invoice and serial numbers or names are found word for word and highlighted in the preview.",
+      "features.f3Title": "PDF, Word and Excel",
+      "features.f3Text": "Reads .pdf, .docx, .xlsx and text files – with the page or worksheet of each match.",
+      "features.f4Title": "Scanned paperwork too",
+      "features.f4Text": "Image-only PDFs are made searchable with the text recognition built into Windows.",
+      "features.f5Title": "Folders, drives, network",
+      "features.f5Text": "You decide exactly where to search – including all subfolders and network drives.",
+      "features.f6Title": "Protected files at a glance",
+      "features.f6Text": "Password-protected or damaged files don't hold anything up – they're listed clearly instead.",
+      "features.formats": "Supported formats",
+
+      "how.eyebrow": "How it works",
+      "how.title": "Ready in three steps",
+      "how.s1Title": "Install",
+      "how.s1Text": "You choose where Kortan is installed and where its search index lives – for example on drive D:.",
+      "how.s2Title": "Choose locations",
+      "how.s2Text": "On first start you pick which folders or drives may be searched. Kortan only reads there.",
+      "how.s3Title": "Ask away",
+      "how.s3Text": "Type a question or keywords and open the right document with one click.",
+      "how.caption": "Screenshots show sample data. The app itself is in German.",
+      "how.note": "<strong>No background service:</strong> Kortan checks for new and changed files when it starts, and only then. Use the “Rescan” button for a full refresh at any time.",
+
+      "privacy.eyebrow": "Privacy",
+      "privacy.title": "Your documents never leave your PC",
+      "privacy.p1Title": "No internet needed",
+      "privacy.p1Text": "The AI model ships inside the app. Kortan doesn't connect to the internet.",
+      "privacy.p2Title": "No account, no tracking",
+      "privacy.p2Text": "No sign-up, no telemetry, no ads.",
+      "privacy.p3Title": "Read-only",
+      "privacy.p3Text": "Kortan only ever opens your files for reading. Nothing is moved or deleted.",
+
+      "cta.eyebrow": "Download",
+      "cta.title": "Try Kortan",
+      "cta.text": "For Windows 10 and 11 (64-bit). The installer asks where to install the app and where to keep the search index.",
+      "cta.releases": "All versions",
+
+      "footer.links": "Links",
+      "footer.main": "Main site",
+      "footer.github": "GitHub",
+      "footer.issues": "Report a problem"
+    }
+  }
+};
