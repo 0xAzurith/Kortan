@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Continue'
 Set-Location $PSScriptRoot
 
 $py = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
-if (-not (Test-Path $py)) { throw 'Virtuelle Umgebung fehlt. Siehe README, Abschnitt "Entwickeln".' }
+if (-not (Test-Path $py)) { throw 'Virtuelle Umgebung fehlt. Siehe README_DE.md, Abschnitt "Entwickeln" (bzw. README.md, "Development").' }
 
 $version = (Get-Content VERSION -Raw).Trim()
 $codeVersion = & $py -c "import sys; sys.path.insert(0, 'src'); import kortan; print(kortan.__version__)"
