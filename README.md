@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe">Download for Windows</a> ·
-  <a href="https://github.com/0xAzurith/Kortan/releases/tag/v1.0.0">Version 1.0.0</a> ·
+  <a href="https://github.com/0xAzurith/Kortan/releases/tag/v1.1.0">Version 1.1.0</a> ·
   <a href="https://github.com/0xAzurith/Kortan/releases">All releases</a> ·
   <a href="https://0xazurith.github.io/company-website/">Main website</a> <i>(⚠️ placeholder link, not online yet)</i>
 </p>
