@@ -1,7 +1,8 @@
 """Erstellt Screenshots mit Beispieldaten (für README und Webseite).
 
 Nutzt einen eigenen Datenordner, fasst den echten Index also nicht an.
-    .venv\\Scripts\\python.exe tools\\screenshots.py [hell|dunkel]
+    .venv\\Scripts\\python.exe tools\\screenshots.py [dunkel|hell] [de|en]
+Läuft unsichtbar (Qt-Plattform "offscreen"), es erscheint kein Fenster.
 """
 from __future__ import annotations
 
@@ -19,12 +20,16 @@ work = Path(os.environ.get("KORTAN_SHOT_DIR", "D:/Beispiel"))
 if work.exists():
     shutil.rmtree(work)
 os.environ["KORTAN_DATA"] = str(work / "Kortan-Daten")
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
+if sys.platform == "win32":
+    os.environ.setdefault("QT_QPA_FONTDIR", "C:/Windows/Fonts")
 
 import beispiele_erzeugen  # noqa: E402
 from PySide6.QtCore import QEventLoop, Qt, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from kortan import embedder  # noqa: E402
+from kortan import embedder, i18n  # noqa: E402
 from kortan.config import Config  # noqa: E402
 from kortan.indexer import Indexer  # noqa: E402
 from kortan.store import Store  # noqa: E402
@@ -47,21 +52,22 @@ def main() -> None:
     from kortan.ui.problems_dialog import ProblemsDialog
     from kortan.ui.settings_dialog import SettingsDialog
 
+    lang = i18n.set_language(sys.argv[2] if len(sys.argv) > 2 else "de")
     theme.apply(app)
     docs = beispiele_erzeugen.build(work / "Dokumente")
-    cfg = Config(roots=[str(docs)], first_run_done=True)
+    cfg = Config(roots=[str(docs)], first_run_done=True, ui_language=lang)
     cfg.save()
     store = Store()
     Indexer(store, cfg, embedder.shared).scan()
 
-    suffix = "" if scheme == "dunkel" else "-hell"
+    suffix = ("" if scheme == "dunkel" else "-hell") + ("" if lang == "de" else f"-{lang}")
     win = MainWindow(cfg, store, embedder.shared)
     win.resize(1100, 720)
     win.show()
     wait(300)
     win.grab().save(str(OUT / f"start{suffix}.png"))
 
-    win.search.setText("Wann kann ich das Büro kündigen?")
+    win.search.setText("Wann kann ich das Büro kündigen?" if lang == "de" else "When can I cancel the office lease?")
     win.run_search()
     for _ in range(50):
         wait(100)
@@ -78,6 +84,7 @@ def main() -> None:
     dlg.close()
 
     s = SettingsDialog(cfg, first_run=True, parent=win)
+    s.resize(760, 900)
     s.show()
     wait(300)
     s.grab().save(str(OUT / f"einrichtung{suffix}.png"))

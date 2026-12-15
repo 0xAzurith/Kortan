@@ -11,6 +11,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from kortan.i18n import tr
 from kortan.paths import clean_subprocess_env
 
 log = logging.getLogger(__name__)
@@ -35,16 +36,16 @@ def _open_linux(target: str) -> bool:
 
 def open_file(path: str) -> None:
     if not os.path.exists(path):
-        _warn(f"Die Datei ist nicht mehr vorhanden oder das Laufwerk ist nicht erreichbar:\n{path}")
+        _warn(tr("Die Datei ist nicht mehr vorhanden oder das Laufwerk ist nicht erreichbar:\n{path}", path=path))
         return
     try:
         if sys.platform == "win32":
             os.startfile(path)  # öffnet mit dem in Windows eingestellten Programm
         elif not _open_linux(path):
-            raise OSError("Kein Programm zum Öffnen gefunden (xdg-open fehlt).")
+            raise OSError(tr("Kein Programm zum Öffnen gefunden (xdg-open fehlt)."))
     except OSError as exc:
         log.warning("Öffnen fehlgeschlagen: %s", path, exc_info=True)
-        _warn(f"Die Datei konnte nicht geöffnet werden:\n{path}\n\n{exc.strerror or exc}")
+        _warn(tr("Die Datei konnte nicht geöffnet werden:\n{path}\n\n{error}", path=path, error=exc.strerror or exc))
 
 
 def show_in_folder(path: str) -> None:
@@ -55,10 +56,10 @@ def show_in_folder(path: str) -> None:
         elif os.path.isdir(folder):
             os.startfile(folder)
         else:
-            _warn(f"Der Ordner ist nicht erreichbar:\n{folder}")
+            _warn(tr("Der Ordner ist nicht erreichbar:\n{path}", path=folder))
         return
     if not os.path.isdir(folder):
-        _warn(f"Der Ordner ist nicht erreichbar:\n{folder}")
+        _warn(tr("Der Ordner ist nicht erreichbar:\n{path}", path=folder))
         return
     # Linux: Datei im Dateimanager markieren (freedesktop-Schnittstelle), sonst Ordner öffnen
     dbus = shutil.which("dbus-send")

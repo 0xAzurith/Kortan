@@ -34,6 +34,7 @@ class Config:
     ocr_max_pages: int = 200
     max_file_mb: int = 200
     first_run_done: bool = False
+    ui_language: str = ""  # "de", "en" oder leer = automatisch (Installer-Sprache bzw. Systemsprache)
 
     @property
     def path(self) -> Path:

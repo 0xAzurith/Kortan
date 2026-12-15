@@ -82,20 +82,35 @@ def main() -> int:
 
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kortan.Desktop")
 
+    # Hohe Anzeigeskalierung (125/150/175 %): Qt arbeitet "Per-Monitor DPI aware"
+    # und skaliert exakt mit dem Faktor, statt auf 100 %/200 % zu runden.
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QGuiApplication
+
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
     app.setDesktopFileName("kortan")  # Linux: verknüpft das Fenster mit kortan.desktop (Symbol)
     app.setWindowIcon(QIcon(str(paths.asset("kortan.ico" if sys.platform == "win32" else "kortan.png"))))
 
+    from kortan import i18n
     from kortan.ui import theme
 
+    config = Config.load()
+    i18n.set_language(i18n.detect(config.ui_language))
+    theme.install_qt_translation(app)
     theme.apply(app)
+    screen = app.primaryScreen()
+    if screen is not None:
+        area = screen.availableGeometry()
+        logging.getLogger(__name__).info("Bildschirm: Skalierung %.0f %%, nutzbar %dx%d", screen.devicePixelRatio() * 100,
+                                         area.width(), area.height())
 
     lock = QLockFile(str(paths.data_dir() / "kortan.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock(200):
-        QMessageBox.information(None, APP_NAME, "Kortan läuft bereits.")
+        QMessageBox.information(None, APP_NAME, i18n.tr("Kortan läuft bereits."))
         return 0
 
     from kortan.store import Store
@@ -105,17 +120,18 @@ def main() -> int:
         store = Store()
     except Exception as exc:  # noqa: BLE001
         logging.getLogger(__name__).exception("Index konnte nicht geöffnet werden")
-        QMessageBox.critical(None, APP_NAME, f"Der Suchindex in {paths.data_dir()} konnte nicht geöffnet werden:\n{exc}")
+        QMessageBox.critical(None, APP_NAME, i18n.tr("Der Suchindex in {path} konnte nicht geöffnet werden:\n{error}",
+                                                     path=paths.data_dir(), error=exc))
         return 1
 
-    window = MainWindow(Config.load(), store, embedder.shared)
+    window = MainWindow(config, store, embedder.shared)
     window.show()
     from PySide6.QtCore import QTimer
 
     if "--oberflaechentest" in sys.argv:
         # Für automatische Tests: Fenster öffnen, kurz laufen lassen, beenden.
         # Rückgabe 0 heißt: Qt, Plattform-Plugin und Fenster funktionieren.
-        logging.getLogger(__name__).info("Oberflächentest, Plattform: %s", app.platformName())
+        logging.getLogger(__name__).info("Oberflächentest, Plattform: %s, Sprache: %s", app.platformName(), i18n.language())
         QTimer.singleShot(3000, app.quit)
     else:
         QTimer.singleShot(150, window.startup)

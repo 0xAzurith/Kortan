@@ -35,7 +35,8 @@ def asset(name: str) -> Path:
     return resource_dir() / "assets" / name
 
 
-def _registry_data_dir() -> str | None:
+def registry_value(name: str) -> str | None:
+    """Wert, den der Installer unter Software\\Kortan abgelegt hat (HKCU vor HKLM)."""
     if not IS_WINDOWS:
         return None
     import winreg
@@ -43,12 +44,16 @@ def _registry_data_dir() -> str | None:
     for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
         try:
             with winreg.OpenKey(hive, REG_KEY) as key:
-                value, _ = winreg.QueryValueEx(key, "DataDir")
+                value, _ = winreg.QueryValueEx(key, name)
                 if value:
                     return str(value)
         except OSError:
             continue
     return None
+
+
+def _registry_data_dir() -> str | None:
+    return registry_value("DataDir")
 
 
 def default_data_dir() -> Path:

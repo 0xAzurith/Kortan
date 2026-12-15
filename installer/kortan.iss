@@ -32,7 +32,9 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-MinVersion=10.0
+; Qt 6 braucht mindestens Windows 10 Version 1809. Ältere Systeme bekommen so
+; eine klare Meldung vom Installer statt eines Programms, das nicht startet.
+MinVersion=10.0.17763
 OutputDir=..\dist
 OutputBaseFilename=Kortan-Setup
 SetupIconFile=..\assets\kortan.ico
@@ -87,6 +89,8 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 [Registry]
 ; HKA = HKCU bei Installation nur für mich, HKLM bei Installation für alle Benutzer
 Root: HKA; Subkey: "Software\Kortan"; ValueType: string; ValueName: "DataDir"; ValueData: "{code:GetDataDir}"; Flags: uninsdeletekey
+; Im Installer gewählte Sprache = Startsprache der Oberfläche (in Kortan jederzeit umschaltbar)
+Root: HKA; Subkey: "Software\Kortan"; ValueType: string; ValueName: "Language"; ValueData: "{language}"; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

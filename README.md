@@ -19,11 +19,11 @@
   <a href="https://0xazurith.github.io/company-website/">Main website</a> <i>(⚠️ placeholder link, not online yet)</i>
 </p>
 
-![Kortan answers the question “When can I cancel the office lease?” with the matching section of a lease agreement](assets/screenshots/suche.png)
+![Kortan answers the question “When can I cancel the office lease?” with the matching section of a lease agreement](assets/screenshots/suche-en.png)
 
 > Kortan has no website of its own. It is presented together with the other tools on the **[main website](https://0xazurith.github.io/company-website/)** – ⚠️ *placeholder link, not online yet.*
 
-> **Language note:** Kortan's user interface is currently in **German**. The search itself works across languages: the built-in AI model understands around 100 languages, so English questions find English documents (and vice versa). In this README, German labels from the app are followed by their English meaning, e.g. **Neu scannen** (*Rescan*).
+> **Languages:** From version 1.1.0, the user interface is available in **English and German** (version 1.0.0 is German only). Switch at any time with the button in the top right corner or under **Settings**. The search itself works across languages: the built-in AI model understands around 100 languages, so an English question also finds a German document – as in the screenshot above.
 
 ## What Kortan does
 
@@ -32,8 +32,9 @@
 - **PDF, Word, Excel** – `.pdf`, `.docx`, `.xlsx`, `.txt`, `.md`, showing the page or worksheet of each match.
 - **Multilingual text recognition (OCR)** for scanned, image-only PDFs – on Windows via the built-in Windows text recognition, on Linux via Tesseract. The languages (e.g. German and English) can be selected in the settings.
 - **Local folders, entire drives and network drives** (Windows: including UNC paths such as `\\server\share`; Linux: mounted NFS/SMB shares), recursively with all subfolders.
-- **Robust with protected files** – password-protected or damaged files never abort a scan. They are recorded as “Geschützt / Nicht durchsuchbar” (*protected / not searchable*) and can be reviewed via the status bar.
-- **No background service** – on startup, only new and changed files are read; the **Neu scannen** (*Rescan*) button (or `F5`) syncs manually at any time.
+- **Robust with protected files** – password-protected or damaged files never abort a scan. They are recorded as “Protected / not searchable” and can be reviewed via the status bar.
+- **No background service** – on startup, only new and changed files are read; the **Rescan** button (or `F5`) syncs manually at any time.
+- **English and German interface** – switch with one click, without restarting; your choice is remembered.
 - **100 % offline** – the AI model is built in; there is no account, no telemetry and no network connection.
 - **Free and open source** – freeware with no ads, no subscription and no locked features; source code under the GPLv3.
 
@@ -46,13 +47,29 @@
 3. **Data folder** for the search index and settings: by default this is **the same folder as the program** (e.g. `D:\Kortan`), so nothing ends up on `C:` without you asking for it. You can change the path here if you want program and data kept apart.
 4. On first launch, select the folders or drives Kortan is allowed to search.
 
-System requirements: Windows 10 or 11 (64-bit), about 700 MB of disk space for the program.
+System requirements: Windows 10 (version 1809 or later) or Windows 11, 64-bit, about 700 MB of disk space for the program. Older systems (Windows 7, 8, 8.1) are not supported.
 
-**Text recognition on Windows:** Kortan uses the text recognition built into Windows. Every language installed in Windows with “Optical character recognition” is available (on a German Windows: German; on an English Windows: English). To add more languages: *Settings → Time & language → Language & region → Add a language*, then restart Kortan and tick the language under **Einstellungen → Texterkennung** (*Settings → Text recognition*).
+**Text recognition on Windows:** Kortan uses the text recognition built into Windows. Every language installed in Windows with “Optical character recognition” is available (on a German Windows: German; on an English Windows: English). To add more languages: *Settings → Time & language → Language & region → Add a language*, then restart Kortan and tick the language under **Settings → Text recognition**.
 
 > **Installing for all users:** If you choose “for all users” in the installer (administrator rights), the data is stored in the `Daten` subfolder of the installation folder. Only this subfolder is made writable for all users – the program files themselves stay protected so nobody can swap out `Kortan.exe`.
 
-> Kortan is not code-signed, so Windows SmartScreen may show a warning the first time you run it.
+#### If Windows blocks the download or the installer
+
+- **SmartScreen warning (“Windows protected your PC”):** Kortan is not code-signed, so Windows does not recognize the publisher. If you downloaded the file from this repository, click **More info → Run anyway**. Edge may also hold back the download: choose **… → Keep**.
+- **Verify the file first:** compare the output of this command with the contents of [`Kortan-Setup.exe.sha256`](https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe.sha256):
+
+  ```powershell
+  Get-FileHash .\Kortan-Setup.exe -Algorithm SHA256
+  ```
+
+- **Download fails on an older or rarely updated system:** GitHub requires TLS 1.2 or newer. Current browsers support it out of the box. In Windows PowerShell on older Windows 10 installations, enable it first:
+
+  ```powershell
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  Invoke-WebRequest https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe -OutFile Kortan-Setup.exe
+  ```
+
+- **After installation** Kortan needs no internet connection: it has no update check and makes no network requests that a firewall could block.
 
 When uninstalling, Kortan explicitly asks whether the search index and settings should be deleted as well; if so, only Kortan's own files are removed. Your documents are never modified.
 
@@ -69,7 +86,7 @@ chmod +x Kortan-x86_64.AppImage
 ./Kortan-x86_64.AppImage
 ```
 
-- **More OCR languages:** e.g. `sudo apt install tesseract-ocr-fra`, then tick the language under **Einstellungen → Texterkennung** (*Settings → Text recognition*). Kortan also works without Tesseract; scanned PDFs just stay unreadable (they appear in the “not searchable” list).
+- **More OCR languages:** e.g. `sudo apt install tesseract-ocr-fra`, then tick the language under **Settings → Text recognition**. Kortan also works without Tesseract; scanned PDFs just stay unreadable (they appear in the “not searchable” list).
 - **Data** is stored in `~/.local/share/kortan` (or `$XDG_DATA_HOME/kortan`).
 - **Network drives** are mounted as usual (NFS, SMB/CIFS, `sshfs`, GVFS) and then added as folders.
 - **If FUSE is missing** (some minimal installations), start the AppImage with `./Kortan-x86_64.AppImage --appimage-extract-and-run`.

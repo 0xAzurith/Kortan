@@ -32,6 +32,7 @@
 - **Lokale Ordner, ganze Laufwerke und Netzlaufwerke** (Windows: auch UNC-Pfade wie `\\server\freigabe`; Linux: eingehängte NFS-/SMB-Freigaben), rekursiv mit allen Unterordnern.
 - **Robust bei geschützten Dateien** – passwortgeschützte oder beschädigte Dateien brechen den Scan nie ab. Sie werden als „Geschützt / Nicht durchsuchbar“ gespeichert und sind über die Statuszeile einsehbar.
 - **Kein Hintergrunddienst** – beim Programmstart werden nur neue und geänderte Dateien eingelesen; der Knopf **Neu scannen** (oder `F5`) gleicht jederzeit manuell ab.
+- **Oberfläche auf Deutsch und Englisch** (ab Version 1.1.0) – mit einem Klick umschaltbar, ohne Neustart; die Wahl bleibt gespeichert.
 - **100 % offline** – das KI-Modell ist eingebaut, es gibt kein Konto, keine Telemetrie und keine Netzwerkverbindung.
 - **Kostenlos und quelloffen** – Freeware ohne Werbung, ohne Abo und ohne gesperrte Funktionen, Quelltext unter der GPLv3.
 
@@ -44,13 +45,29 @@
 3. **Datenordner** für Suchindex und Einstellungen: Vorgeschlagen ist **derselbe Ordner wie das Programm** (z. B. `D:\Kortan`), damit nichts ungefragt auf `C:` landet. Der Pfad lässt sich hier frei ändern, wenn Programm und Daten getrennt liegen sollen.
 4. Beim ersten Start die Ordner oder Laufwerke auswählen, die durchsucht werden dürfen.
 
-Systemvoraussetzungen: Windows 10 oder 11 (64 Bit), ca. 700 MB Speicherplatz für das Programm.
+Systemvoraussetzungen: Windows 10 (ab Version 1809) oder Windows 11, 64 Bit, ca. 700 MB Speicherplatz für das Programm. Ältere Systeme (Windows 7, 8, 8.1) werden nicht unterstützt.
 
 **Texterkennung unter Windows:** Kortan nutzt die in Windows eingebaute Texterkennung. Verfügbar sind alle Sprachen, die in Windows mit „Optischer Zeichenerkennung“ installiert sind (bei deutschem Windows: Deutsch). Weitere Sprachen: *Einstellungen → Zeit und Sprache → Sprache & Region → Sprache hinzufügen*, danach Kortan neu starten und die Sprache unter **Einstellungen → Texterkennung** anhaken.
 
 > **Installation für alle Benutzer:** Wird im Installer „für alle Benutzer“ gewählt (Administratorrechte), liegen die Daten im Unterordner `Daten` des Installationsordners. Nur dieser Unterordner wird für alle Benutzer beschreibbar – die Programmdateien selbst bleiben geschützt, damit niemand `Kortan.exe` austauschen kann.
 
-> Kortan ist nicht code-signiert. Windows SmartScreen kann deshalb beim ersten Start eine Warnung zeigen.
+#### Wenn Windows den Download oder Installer blockiert
+
+- **SmartScreen-Warnung („Der Computer wurde durch Windows geschützt“):** Kortan ist nicht code-signiert, Windows kennt den Herausgeber deshalb nicht. Stammt die Datei aus diesem Repository, auf **Weitere Informationen → Trotzdem ausführen** klicken. Auch Edge kann den Download zurückhalten: dort **… → Beibehalten** wählen.
+- **Datei vorher prüfen:** Die Ausgabe dieses Befehls mit dem Inhalt von [`Kortan-Setup.exe.sha256`](https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe.sha256) vergleichen:
+
+  ```powershell
+  Get-FileHash .\Kortan-Setup.exe -Algorithm SHA256
+  ```
+
+- **Download schlägt auf einem älteren oder selten aktualisierten System fehl:** GitHub verlangt TLS 1.2 oder neuer. Aktuelle Browser können das von Haus aus. In der Windows PowerShell auf älteren Windows-10-Installationen vorher einschalten:
+
+  ```powershell
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  Invoke-WebRequest https://github.com/0xAzurith/Kortan/releases/latest/download/Kortan-Setup.exe -OutFile Kortan-Setup.exe
+  ```
+
+- **Nach der Installation** braucht Kortan kein Internet: Es gibt keine Update-Prüfung und keine Netzwerkzugriffe, die eine Firewall blockieren könnte.
 
 Beim Deinstallieren fragt Kortan ausdrücklich, ob Suchindex und Einstellungen ebenfalls gelöscht werden sollen; gelöscht werden dann nur Kortans eigene Dateien. Deine Dokumente werden nie verändert.
 

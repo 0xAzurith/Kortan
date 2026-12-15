@@ -25,7 +25,9 @@ class Drive:
             name = f"{self.label} ({self.root.rstrip(chr(92))})" if self.label else self.root
         else:
             name = f"{self.root} ({self.label})" if self.label else self.root
-        return f"{name} – {self.kind}"
+        from kortan.i18n import tr
+
+        return f"{name} – {tr(self.kind)}"
 
 
 def _windows_drives() -> list[Drive]:
